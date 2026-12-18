@@ -1,7 +1,7 @@
 # <img src="assets/quisuisje.png" alt="" height="40"> Quisuisje
 
 > [!NOTE]
-> **Version 1.3.1.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
+> **Version 1.3.2.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
 
 Quand on a plusieurs ordinateurs à la maison, on finit par ne plus savoir lequel est lequel, ni quelle adresse IP il a reçue de la box. **Quisuisje** répond en un clic : une petite fenêtre affiche le nom de l'ordinateur et son adresse sur le réseau local.
 
@@ -76,6 +76,16 @@ Sur un Mac, avec le Python 3.13 de [python.org](https://www.python.org/downloads
 bash build-macos.sh
 ```
 Le script crée un environnement isolé, installe PyInstaller, construit `Quisuisje.app` (Intel + Apple Silicon, macOS 10.13 et plus) et le zip `releases/Quisuisje-<version>-macOS-universal2.zip`.
+
+## Construire les livrables Linux
+
+Sur un PC Linux x86_64 (Debian/Ubuntu : `sudo apt install python3-venv python3-tk`) :
+```bash
+bash build-linux.sh
+```
+Le script produit dans `releases/` :
+- `Quisuisje-<version>-Linux.tar.gz` : les sources et l'installateur, pour toutes les distributions (décompresser, puis `bash installer-linux.sh`) ;
+- `Quisuisje-<version>-x86_64.AppImage` : un exécutable autonome, Python et Tk inclus (rendre exécutable, puis double-cliquer). Il fonctionne sur les distributions aussi récentes ou plus que la machine de build.
 
 ## Construire l'application Windows
 

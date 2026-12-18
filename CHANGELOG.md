@@ -3,6 +3,13 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.3.2] – 2026-12-18
+
+### Ajouté
+
+- Script `build-linux.sh` : archive des sources pour Linux et AppImage
+  autonome (Python et Tk inclus), livrées dans `releases/`.
+
 ## [1.3.1] – 2026-12-18
 
 ### Ajouté
