@@ -3,6 +3,13 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.3.1] – 2026-12-18
+
+### Ajouté
+
+- Script `build-windows.ps1` : exécutable Windows autonome (Python inclus),
+  livré en zip dans `releases\` avec son empreinte SHA-256.
+
 ## [1.3.0] – 2026-12-18
 
 ### Ajouté

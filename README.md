@@ -1,7 +1,7 @@
 # <img src="assets/quisuisje.png" alt="" height="40"> Quisuisje
 
 > [!NOTE]
-> **Version 1.3.0.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
+> **Version 1.3.1.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
 
 Quand on a plusieurs ordinateurs à la maison, on finit par ne plus savoir lequel est lequel, ni quelle adresse IP il a reçue de la box. **Quisuisje** répond en un clic : une petite fenêtre affiche le nom de l'ordinateur et son adresse sur le réseau local.
 
@@ -76,6 +76,14 @@ Sur un Mac, avec le Python 3.13 de [python.org](https://www.python.org/downloads
 bash build-macos.sh
 ```
 Le script crée un environnement isolé, installe PyInstaller, construit `Quisuisje.app` (Intel + Apple Silicon, macOS 10.13 et plus) et le zip `releases/Quisuisje-<version>-macOS-universal2.zip`.
+
+## Construire l'application Windows
+
+Sur un PC Windows avec Python 3.12 ou 3.13 (python.org ou `winget install -e --id Python.Python.3.12`), dans PowerShell à la racine du dépôt :
+```powershell
+powershell -ExecutionPolicy Bypass -File build-windows.ps1
+```
+Le script crée un environnement isolé, installe PyInstaller, construit `Quisuisje.exe` (un seul fichier, Python inclus, sans fenêtre de console) et le zip `releases\Quisuisje-<version>-Windows-x86_64.zip`, avec son empreinte SHA-256.
 
 ## Mode texte
 
