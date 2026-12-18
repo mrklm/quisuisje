@@ -18,7 +18,7 @@ try:
 except ImportError:  # le mode texte reste utilisable sans Tkinter
     tk = None
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 
@@ -330,7 +330,10 @@ class Fenetre:
             self.glisser_par(enfant)
 
     def debut_glisser(self, evenement):
-        self.depart = (evenement.x_root, evenement.y_root, self.racine.winfo_x(), self.racine.winfo_y())
+        # Position lue dans geometry() (cadre compris) : winfo_x/winfo_y donnent l'intérieur,
+        # décalé de la hauteur de la barre de titre, ce qui ferait sauter la fenêtre.
+        _taille, x, y = self.racine.geometry().replace("-", "+-").split("+", 2)
+        self.depart = (evenement.x_root, evenement.y_root, int(x), int(y.replace("+", "")))
 
     def glisser(self, evenement):
         x0, y0, fx, fy = self.depart

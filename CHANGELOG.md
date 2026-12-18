@@ -3,6 +3,13 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.2.1] – 2026-12-18
+
+### Corrigé
+
+- Linux : la fenêtre ne saute plus de la hauteur de la barre de titre au
+  début d'un glissement.
+
 ## [1.2.0] – 2026-12-18
 
 ### Ajouté
