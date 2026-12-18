@@ -1,0 +1,16 @@
+# Changelog
+
+Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
+Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
+
+## [1.0.0] – 2026-12-18
+
+### Ajouté
+
+- Fenêtre affichant le surnom, le nom et l'adresse IP locale de l'ordinateur,
+  avec système, nom réseau et compte ; boutons Copier l'adresse et Actualiser.
+- Ouverture et fermeture de l'accès à distance (SSH) sous Linux et macOS,
+  avec demande du mot de passe administrateur.
+- Fermeture automatique de l'accès après 1, 2, 4 ou 8 heures.
+- Mode texte (`--texte`).
+- Installateurs Linux et macOS, et déploiement à distance par SSH.
