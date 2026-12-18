@@ -1,7 +1,7 @@
 # <img src="assets/quisuisje.png" alt="" height="40"> Quisuisje
 
 > [!NOTE]
-> **Version 1.0.1.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
+> **Version 1.0.2.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
 
 Quand on a plusieurs ordinateurs à la maison, on finit par ne plus savoir lequel est lequel, ni quelle adresse IP il a reçue de la box. **Quisuisje** répond en un clic : une petite fenêtre affiche le nom de l'ordinateur et son adresse sur le réseau local.
 

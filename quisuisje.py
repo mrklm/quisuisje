@@ -13,7 +13,7 @@ import sys
 import time
 import tkinter as tk
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 
@@ -206,6 +206,7 @@ def theme_sombre(racine):
     return (0.299 * rouge + 0.587 * vert + 0.114 * bleu) < 128
 
 
+class Fenetre:
     def __init__(self, racine):
         self.racine = racine
         racine.title("Qui suis-je ? – v" + VERSION)

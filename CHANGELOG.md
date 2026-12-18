@@ -3,6 +3,13 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.0.2] – 2026-12-18
+
+### Corrigé
+
+- La 1.0.1 ne s'ouvrait plus (erreur « Fenetre is not defined ») :
+  une ligne du programme avait été supprimée par erreur.
+
 ## [1.0.1] – 2026-12-18
 
 ### Corrigé
