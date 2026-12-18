@@ -3,6 +3,13 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.0.1] – 2026-12-18
+
+### Corrigé
+
+- Mode sombre (macOS) : les informations et l'adresse IP étaient illisibles.
+  Les couleurs s'adaptent désormais au thème du système.
+
 ## [1.0.0] – 2026-12-18
 
 ### Ajouté

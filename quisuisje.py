@@ -13,7 +13,7 @@ import sys
 import time
 import tkinter as tk
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 
@@ -181,11 +181,36 @@ def ecrire_echeance(horodatage):
         pass
 
 
-class Fenetre:
+# Couleurs pensées pour un fond clair, et leur équivalent lisible en mode sombre.
+COULEURS_SOMBRE = {
+    "#666666": "#a0a0a0",  # libellés discrets
+    "#333333": "#d8d8d8",  # détails
+    "#1f4e79": "#7fb3e6",  # adresse IP
+    "#2e7d32": "#7bd88f",  # vert : fermé, message OK
+    "#c55a11": "#f0a050",  # orange : ouvert avec fermeture prévue
+    "#c00000": "#ff7070",  # rouge : ouvert sans fermeture
+}
+
+
+def theme_sombre(racine):
+    """Vrai si la fenêtre s'affiche sur fond sombre (mode sombre du système)."""
+    if platform.system() == "Darwin":
+        # Le Tk 8.5 d'Apple ignore le mode sombre : il reste toujours clair.
+        if tk.TkVersion < 8.6:
+            return False
+        return lancer(["defaults", "read", "-g", "AppleInterfaceStyle"]) == "Dark"
+    try:
+        rouge, vert, bleu = (v / 257 for v in racine.winfo_rgb(racine.cget("bg")))
+    except tk.TclError:
+        return False
+    return (0.299 * rouge + 0.587 * vert + 0.114 * bleu) < 128
+
+
     def __init__(self, racine):
         self.racine = racine
         racine.title("Qui suis-je ? – v" + VERSION)
         racine.resizable(False, False)
+        self.sombre = theme_sombre(racine)
         self.image = None
         for fichier in ("quisuisje-fenetre.gif", "quisuisje.png"):
             for dossier in (DOSSIER, os.path.join(DOSSIER, "assets")):
@@ -209,10 +234,10 @@ class Fenetre:
 
         self.nom = tk.Label(cadre, font=("Helvetica", 20, "bold"), anchor="w")
         self.nom.grid(row=0, column=1, columnspan=2, sticky="w")
-        tk.Label(cadre, text="Adresse IP", fg="#666666", anchor="w").grid(row=1, column=1, columnspan=2, sticky="w", pady=(10, 0))
-        self.ip = tk.Label(cadre, font=("Helvetica", 24, "bold"), fg="#1f4e79", anchor="w")
+        tk.Label(cadre, text="Adresse IP", fg=self.coul("#666666"), anchor="w").grid(row=1, column=1, columnspan=2, sticky="w", pady=(10, 0))
+        self.ip = tk.Label(cadre, font=("Helvetica", 24, "bold"), fg=self.coul("#1f4e79"), anchor="w")
         self.ip.grid(row=2, column=1, columnspan=2, sticky="w")
-        self.details = tk.Label(cadre, justify="left", anchor="w", fg="#333333")
+        self.details = tk.Label(cadre, justify="left", anchor="w", fg=self.coul("#333333"))
         self.details.grid(row=3, column=1, columnspan=2, sticky="w", pady=(10, 0))
 
         bloc = tk.LabelFrame(cadre, text=" Accès à distance (SSH) ", padx=8, pady=6)
@@ -230,7 +255,7 @@ class Fenetre:
         self.etat_ssh.grid(row=2, column=0, columnspan=2, sticky="w", pady=(4, 0))
         self.action = None
 
-        self.message = tk.Label(cadre, text="", fg="#2e7d32", anchor="w")
+        self.message = tk.Label(cadre, text="", fg=self.coul("#2e7d32"), anchor="w")
         self.message.grid(row=5, column=1, columnspan=2, sticky="w", pady=(6, 0))
         boutons = tk.Frame(cadre)
         boutons.grid(row=6, column=1, columnspan=2, sticky="w", pady=(8, 0))
@@ -239,6 +264,10 @@ class Fenetre:
         tk.Button(boutons, text="Fermer", command=racine.destroy).pack(side="left")
         racine.bind("<Escape>", lambda _e: racine.destroy())
         self.actualiser()
+
+    def coul(self, couleur):
+        """Adapte une couleur au thème du système (clair ou sombre)."""
+        return COULEURS_SOMBRE.get(couleur, couleur) if self.sombre else couleur
 
     def actualiser(self):
         self.adresse = adresse_ip()
@@ -273,7 +302,7 @@ class Fenetre:
             texte, couleur = "Ouvert, sans fermeture automatique. Pensez à le refermer.", "#c00000"
         else:
             texte, couleur = "Fermé : aucune connexion à distance possible.", "#2e7d32"
-        self.etat_ssh.config(text=texte, fg=couleur)
+        self.etat_ssh.config(text=texte, fg=self.coul(couleur))
 
     def basculer(self):
         ouvrir = self.var_ouvert.get()
@@ -282,13 +311,13 @@ class Fenetre:
             secondes = int(self.var_delai.get().split()[0]) * 3600
         self.secondes = secondes
         self.ouverture = ouvrir
-        self.etat_ssh.config(text="Le système vous demande le mot de passe administrateur…", fg="#333333")
+        self.etat_ssh.config(text="Le système vous demande le mot de passe administrateur…", fg=self.coul("#333333"))
         self.case_ouvert.config(state="disabled")
         try:
             self.action = lancer_admin(commande_ssh(ouvrir, secondes))
         except OSError as erreur:
             self.action = None
-            self.message.config(text="Impossible de lancer la commande : {}".format(erreur), fg="#c00000")
+            self.message.config(text="Impossible de lancer la commande : {}".format(erreur), fg=self.coul("#c00000"))
             self.actualiser_ssh()
             return
         self.racine.after(300, self.suivre_action)
@@ -301,15 +330,15 @@ class Fenetre:
         self.action = None
         if code == 0:
             ecrire_echeance(time.time() + self.secondes if self.ouverture and self.secondes else 0)
-            self.message.config(text="Accès à distance {}.".format("ouvert" if self.ouverture else "fermé"), fg="#2e7d32")
+            self.message.config(text="Accès à distance {}.".format("ouvert" if self.ouverture else "fermé"), fg=self.coul("#2e7d32"))
         else:
-            self.message.config(text="Action annulée ou refusée : rien n'a été modifié.", fg="#c00000")
+            self.message.config(text="Action annulée ou refusée : rien n'a été modifié.", fg=self.coul("#c00000"))
         self.racine.after(1500, self.actualiser_ssh)
 
     def copier(self):
         self.racine.clipboard_clear()
         self.racine.clipboard_append(self.adresse)
-        self.message.config(text="Adresse copiée dans le presse-papiers.", fg="#2e7d32")
+        self.message.config(text="Adresse copiée dans le presse-papiers.", fg=self.coul("#2e7d32"))
 
 
 def main():
