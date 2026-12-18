@@ -3,6 +3,14 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.1.0] – 2026-12-18
+
+### Ajouté
+
+- Installateur Windows (`installer-windows.ps1`) : raccourcis « Qui suis-je »
+  dans le menu Démarrer et sur le Bureau. Sous Windows, la fenêtre affiche
+  le nom et l'adresse ; l'accès à distance n'y est pas encore pilotable.
+
 ## [1.0.4] – 2026-12-18
 
 ### Modifié

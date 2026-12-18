@@ -17,7 +17,7 @@ try:
 except ImportError:  # le mode texte reste utilisable sans Tkinter
     tk = None
 
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 

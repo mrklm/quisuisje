@@ -1,7 +1,7 @@
 # <img src="assets/quisuisje.png" alt="" height="40"> Quisuisje
 
 > [!NOTE]
-> **Version 1.0.4.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
+> **Version 1.1.0.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
 
 Quand on a plusieurs ordinateurs à la maison, on finit par ne plus savoir lequel est lequel, ni quelle adresse IP il a reçue de la box. **Quisuisje** répond en un clic : une petite fenêtre affiche le nom de l'ordinateur et son adresse sur le réseau local.
 
@@ -28,7 +28,7 @@ En bonus, elle permet d'**ouvrir ou de fermer l'accès à distance (SSH)** de la
 |---|---|---|
 | Linux (Ubuntu, Debian, Fedora…) | ✅ | ✅ si un serveur SSH (`openssh-server`) est installé ; autorisation par `pkexec` |
 | macOS 10.15 et plus | ✅ | ✅ « Session à distance » ; autorisation par la fenêtre standard de macOS |
-| Windows | ✅ si Python est installé | ❌ pas encore (case grisée) |
+| Windows 10 et 11 | ✅ avec Python | ❌ pas encore (case grisée) |
 
 Python 3.8 ou plus récent, avec Tkinter. Sur Mac, l'application utilise le Python de [python.org](https://www.python.org/downloads/macos/) ou de Homebrew s'il est présent, sinon celui d'Apple (Outils de ligne de commande).
 
@@ -47,6 +47,14 @@ L'application apparaît dans le menu sous le nom « Qui suis-je ? ». Si Tkinter
 bash installer-mac.sh "mon-surnom"
 ```
 L'application `Quisuisje` est créée dans le dossier **Applications**.
+
+**Windows** (Python installé, par exemple avec `winget install -e --id Python.Python.3.12`) — dans PowerShell, sans droits administrateur :
+```powershell
+irm https://github.com/mrklm/quisuisje/archive/refs/heads/main.zip -OutFile $env:TEMP\quisuisje.zip
+Expand-Archive $env:TEMP\quisuisje.zip $env:TEMP\quisuisje -Force
+powershell -ExecutionPolicy Bypass -File $env:TEMP\quisuisje\quisuisje-main\installer-windows.ps1 "mon-surnom"
+```
+Des raccourcis « Qui suis-je » sont créés dans le menu Démarrer et sur le Bureau.
 
 **À distance, depuis un Linux** (connexion SSH par clé déjà en place) :
 ```bash
@@ -79,6 +87,7 @@ Affiche les mêmes informations dans le terminal, y compris l'état de l'accès 
 
 - **Linux** : `rm -r ~/.local/share/quisuisje ~/.local/share/applications/quisuisje.desktop`
 - **macOS** : mettre `Quisuisje` du dossier Applications à la corbeille.
+- **Windows** : supprimer `%LOCALAPPDATA%\Quisuisje` et les deux raccourcis « Qui suis-je ».
 
 ## Licence
 
