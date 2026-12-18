@@ -18,7 +18,7 @@ try:
 except ImportError:  # le mode texte reste utilisable sans Tkinter
     tk = None
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 
@@ -43,12 +43,17 @@ def nom_ordinateur():
 
 
 def surnom():
-    """Surnom choisi à l'installation (fichier surnom.txt à côté du programme)."""
-    try:
-        with open(os.path.join(DOSSIER, "surnom.txt"), encoding="utf-8") as f:
-            return f.read().strip()
-    except OSError:
-        return ""
+    """Surnom choisi à l'installation : surnom.txt à côté du programme, sinon
+    ~/.config/quisuisje/surnom.txt (pour l'application Mac autonome, non modifiable)."""
+    for chemin in (os.path.join(DOSSIER, "surnom.txt"), os.path.expanduser("~/.config/quisuisje/surnom.txt")):
+        try:
+            with open(chemin, encoding="utf-8") as f:
+                texte = f.read().strip()
+            if texte:
+                return texte
+        except OSError:
+            continue
+    return ""
 
 
 def nom_reseau():

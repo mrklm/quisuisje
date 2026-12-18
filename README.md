@@ -1,7 +1,7 @@
 # <img src="assets/quisuisje.png" alt="" height="40"> Quisuisje
 
 > [!NOTE]
-> **Version 1.2.1.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
+> **Version 1.3.0.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
 
 Quand on a plusieurs ordinateurs à la maison, on finit par ne plus savoir lequel est lequel, ni quelle adresse IP il a reçue de la box. **Quisuisje** répond en un clic : une petite fenêtre affiche le nom de l'ordinateur et son adresse sur le réseau local.
 
@@ -42,7 +42,12 @@ bash installer-linux.sh "mon-surnom"
 ```
 L'application apparaît dans le menu sous le nom « Qui suis-je ? ». Si Tkinter manque : `sudo apt install python3-tk` (Debian, Ubuntu) ou `sudo dnf install python3-tkinter` (Fedora).
 
-**macOS** (compte administrateur)
+**macOS, application prête à l'emploi** (sans Python) : téléchargez `Quisuisje-<version>-macOS-universal2.zip`, décompressez-le et placez **Quisuisje** dans le dossier Applications. L'application n'étant pas signée par Apple, le premier lancement se fait par **clic droit → Ouvrir**, puis **Ouvrir**. Surnom facultatif :
+```bash
+mkdir -p ~/.config/quisuisje && echo "mon-surnom" > ~/.config/quisuisje/surnom.txt
+```
+
+**macOS, depuis les sources** (compte administrateur)
 ```bash
 bash installer-mac.sh "mon-surnom"
 ```
@@ -62,7 +67,15 @@ bash deployer.sh <alias-ssh> ["surnom"]
 ```
 Le script détecte s'il s'agit d'un Mac ou d'un Linux et lance le bon installateur. Sans surnom, c'est l'alias SSH qui est affiché.
 
-Le surnom est facultatif ; il est rangé dans `surnom.txt`, à côté du programme. Pour le changer, relancez l'installation avec un autre surnom.
+Le surnom est facultatif ; il est rangé dans `surnom.txt`, à côté du programme (ou dans `~/.config/quisuisje/surnom.txt`). Pour le changer, relancez l'installation avec un autre surnom.
+
+## Construire l'application Mac
+
+Sur un Mac, avec le Python 3.13 de [python.org](https://www.python.org/downloads/macos/) (installateur universal2 ; celui de Homebrew ne convient pas) :
+```bash
+bash build-macos.sh
+```
+Le script crée un environnement isolé, installe PyInstaller, construit `Quisuisje.app` (Intel + Apple Silicon, macOS 10.13 et plus) et le zip `releases/Quisuisje-<version>-macOS-universal2.zip`.
 
 ## Mode texte
 

@@ -3,6 +3,16 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.3.0] – 2026-12-18
+
+### Ajouté
+
+- Script `build-macos.sh` : application Mac autonome (Python inclus),
+  universelle Intel + Apple Silicon, compatible macOS 10.13 et plus,
+  livrée en zip dans `releases/`.
+- Le surnom peut aussi être lu dans `~/.config/quisuisje/surnom.txt`
+  (utile pour l'application autonome).
+
 ## [1.2.1] – 2026-12-18
 
 ### Corrigé
