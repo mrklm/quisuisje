@@ -4,6 +4,7 @@
 Bibliothèque standard uniquement (Python 3.8 et plus, Tk 8.5 et plus) :
 fonctionne sous Linux, macOS (y compris Catalina et Big Sur) et Windows.
 """
+import base64
 import getpass
 import os
 import platform
@@ -17,14 +18,15 @@ try:
 except ImportError:  # le mode texte reste utilisable sans Tkinter
     tk = None
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 
 
 def lancer(commande):
     try:
-        return subprocess.run(commande, capture_output=True, text=True, timeout=3).stdout.strip()
+        return subprocess.run(commande, capture_output=True, text=True, timeout=3,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
     except Exception:
         return ""
 
@@ -127,6 +129,8 @@ def ssh_pilotable():
         if not lancer(["sh", "-c", "command -v pkexec"]):
             return False, "pkexec introuvable : impossible de demander l'autorisation."
         return True, ""
+    if nom == "Windows":
+        return True, ""
     return False, "Non disponible sur ce système."
 
 
@@ -144,6 +148,31 @@ def commande_ssh(ouvrir, secondes):
         if secondes:
             # Le nom du processus d'attente est reconstitué (M + eture) pour la même raison.
             cmd += "; M=quisuisje-ferm; nohup /bin/sh -c 'sleep {}; {}' ${{M}}eture >/dev/null 2>&1 &".format(secondes, fermer)
+        return cmd
+    if nom == "Windows":
+        tache = "Unregister-ScheduledTask -TaskName {} -Confirm:$false -ErrorAction SilentlyContinue; ".format(MARQUE)
+        fermer = "Stop-Service sshd -ErrorAction SilentlyContinue; Set-Service sshd -StartupType Disabled"
+        if not ouvrir:
+            return tache + fermer
+        cmd = (tache
+               # Installe le serveur OpenSSH s'il manque (une à deux minutes).
+               + "if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) "
+               "{ Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0 | Out-Null }; "
+               # Pare-feu : règle limitée au réseau local si aucune règle n'existe.
+               "if (-not (Get-NetFirewallRule -Name *OpenSSH-Server* -ErrorAction SilentlyContinue)) "
+               "{ New-NetFirewallRule -Name OpenSSH-Server-In-TCP -DisplayName 'OpenSSH Server (sshd)' "
+               "-Direction Inbound -Protocol TCP -LocalPort 22 -RemoteAddress LocalSubnet -Action Allow | Out-Null }; ")
+        if secondes:
+            # Démarrage manuel : un redémarrage referme aussi. Tâche planifiée système pour la fermeture.
+            cmd += ("Set-Service sshd -StartupType Manual; Start-Service sshd; "
+                    "$a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "
+                    "'-NoProfile -WindowStyle Hidden -Command \"{0}; Unregister-ScheduledTask -TaskName {1} -Confirm:$false\"'; "
+                    "$t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddSeconds({2}); "
+                    "$p = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest; "
+                    "Register-ScheduledTask -TaskName {1} -Action $a -Trigger $t -Principal $p -Force | Out-Null").format(
+                        fermer, MARQUE, secondes)
+        else:
+            cmd += "Set-Service sshd -StartupType Automatic; Start-Service sshd"
         return cmd
     service, sock = unites_linux()
     unites = " ".join(u for u in (sock, service) if u)
@@ -163,6 +192,15 @@ def lancer_admin(commande):
         echappee = commande.replace("\\", "\\\\").replace('"', '\\"')
         script = 'do shell script "{}" with administrator privileges'.format(echappee)
         return subprocess.Popen(["osascript", "-e", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if platform.system() == "Windows":
+        script = "$ErrorActionPreference = 'Stop'; try { " + commande + " ; exit 0 } catch { exit 1 }"
+        encode = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+        # Start-Process -Verb RunAs déclenche la demande d'autorisation (UAC) ; un refus renvoie une erreur.
+        externe = ("$p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru "
+                   "-ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand','{}'; exit $p.ExitCode").format(encode)
+        return subprocess.Popen(["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", externe],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return subprocess.Popen(["pkexec", "/bin/sh", "-c", commande], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 

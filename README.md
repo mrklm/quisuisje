@@ -1,7 +1,7 @@
 # <img src="assets/quisuisje.png" alt="" height="40"> Quisuisje
 
 > [!NOTE]
-> **Version 1.1.0.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
+> **Version 1.2.0.** Affichage et installation testés sous Ubuntu 24.04 et macOS Catalina, Big Sur et Sonoma (Mac Intel). L'ouverture et la fermeture de l'accès à distance restent à valider en conditions réelles.
 
 Quand on a plusieurs ordinateurs à la maison, on finit par ne plus savoir lequel est lequel, ni quelle adresse IP il a reçue de la box. **Quisuisje** répond en un clic : une petite fenêtre affiche le nom de l'ordinateur et son adresse sur le réseau local.
 
@@ -28,7 +28,7 @@ En bonus, elle permet d'**ouvrir ou de fermer l'accès à distance (SSH)** de la
 |---|---|---|
 | Linux (Ubuntu, Debian, Fedora…) | ✅ | ✅ si un serveur SSH (`openssh-server`) est installé ; autorisation par `pkexec` |
 | macOS 10.15 et plus | ✅ | ✅ « Session à distance » ; autorisation par la fenêtre standard de macOS |
-| Windows 10 et 11 | ✅ avec Python | ❌ pas encore (case grisée) |
+| Windows 10 et 11 | ✅ avec Python | ✅ serveur OpenSSH (installé au besoin) ; autorisation par la demande administrateur (UAC) — à valider |
 
 Python 3.8 ou plus récent, avec Tkinter. Sur Mac, l'application utilise le Python de [python.org](https://www.python.org/downloads/macos/) ou de Homebrew s'il est présent, sinon celui d'Apple (Outils de ligne de commande).
 
@@ -77,6 +77,7 @@ Affiche les mêmes informations dans le terminal, y compris l'état de l'accès 
 |---|---|---|---|
 | **Linux** | `systemctl enable --now` du service SSH ; avec fermeture automatique, simple `systemctl start` (un redémarrage referme donc aussi) | `systemctl disable --now` du service et de `ssh.socket` | minuteur systemd temporaire `quisuisje-fermeture` |
 | **macOS** | `launchctl load -w` de `ssh.plist` | `launchctl unload -w` | processus d'attente `quisuisje-fermeture`, lancé en administrateur |
+| **Windows** | service `sshd` en démarrage automatique ; avec fermeture automatique, démarrage manuel (un redémarrage referme donc aussi). Installe le serveur OpenSSH et une règle de pare-feu limitée au réseau local s'ils manquent | `sshd` arrêté et désactivé | tâche planifiée système `quisuisje-fermeture` |
 
 - Fermer à la main annule la fermeture automatique prévue.
 - L'heure de fermeture prévue est notée dans `~/.quisuisje-fermeture`.

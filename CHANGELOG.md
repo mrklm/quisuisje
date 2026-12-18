@@ -3,6 +3,16 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.2.0] – 2026-12-18
+
+### Ajouté
+
+- Windows : ouverture et fermeture de l'accès à distance depuis Quisuisje,
+  avec demande d'autorisation administrateur (UAC). Installe le serveur
+  OpenSSH et une règle de pare-feu limitée au réseau local s'ils manquent.
+- Windows : fermeture automatique par une tâche planifiée du système ;
+  l'ouverture temporaire ne survit pas à un redémarrage.
+
 ## [1.1.0] – 2026-12-18
 
 ### Ajouté
