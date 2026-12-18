@@ -3,6 +3,21 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.0.4] – 2026-12-18
+
+### Modifié
+
+- La fenêtre s'ouvre centrée à l'écran.
+- Linux (écrans tactiles) : la fenêtre se déplace en la faisant glisser par
+  n'importe quelle zone hors boutons, la barre de titre ne réagissant pas au doigt.
+
+## [1.0.3] – 2026-12-18
+
+### Modifié
+
+- Le mode texte (`--texte`) fonctionne même sans Tkinter ; sans Tkinter,
+  la fenêtre indique le paquet à installer.
+
 ## [1.0.2] – 2026-12-18
 
 ### Corrigé

@@ -11,9 +11,13 @@ import socket
 import subprocess
 import sys
 import time
-import tkinter as tk
 
-VERSION = "1.0.2"
+try:
+    import tkinter as tk
+except ImportError:  # le mode texte reste utilisable sans Tkinter
+    tk = None
+
+VERSION = "1.0.4"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 
@@ -265,6 +269,34 @@ class Fenetre:
         tk.Button(boutons, text="Fermer", command=racine.destroy).pack(side="left")
         racine.bind("<Escape>", lambda _e: racine.destroy())
         self.actualiser()
+        self.centrer()
+        if platform.system() != "Darwin":
+            # Sous Linux (tablette tactile), la barre de titre d'une fenêtre Tk ne se
+            # déplace pas au doigt : on peut la faire glisser par n'importe quelle zone
+            # qui n'est pas un bouton ou une case.
+            self.glisser_par(cadre)
+
+    def centrer(self):
+        self.racine.update_idletasks()
+        largeur, hauteur = self.racine.winfo_reqwidth(), self.racine.winfo_reqheight()
+        x = max(0, (self.racine.winfo_screenwidth() - largeur) // 2)
+        y = max(0, (self.racine.winfo_screenheight() - hauteur) // 3)
+        self.racine.geometry("+{}+{}".format(x, y))
+
+    def glisser_par(self, widget):
+        if isinstance(widget, (tk.Button, tk.Checkbutton, tk.Menubutton)):
+            return
+        widget.bind("<ButtonPress-1>", self.debut_glisser, add="+")
+        widget.bind("<B1-Motion>", self.glisser, add="+")
+        for enfant in widget.winfo_children():
+            self.glisser_par(enfant)
+
+    def debut_glisser(self, evenement):
+        self.depart = (evenement.x_root, evenement.y_root, self.racine.winfo_x(), self.racine.winfo_y())
+
+    def glisser(self, evenement):
+        x0, y0, fx, fy = self.depart
+        self.racine.geometry("+{}+{}".format(fx + evenement.x_root - x0, fy + evenement.y_root - y0))
 
     def coul(self, couleur):
         """Adapte une couleur au thème du système (clair ou sombre)."""
@@ -353,6 +385,10 @@ def main():
         pilotable, raison = ssh_pilotable()
         print("Accès SSH :", "ouvert" if ssh_ouvert() else "fermé", "" if pilotable else "(" + raison + ")")
         return
+    if tk is None:
+        print("Tkinter est introuvable. Debian/Ubuntu : sudo apt install python3-tk ; "
+              "Fedora : sudo dnf install python3-tkinter. (Le mode --texte fonctionne sans.)")
+        sys.exit(1)
     racine = tk.Tk(className="quisuisje")
     Fenetre(racine)
     racine.lift()
