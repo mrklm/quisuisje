@@ -18,8 +18,10 @@ try:
 except ImportError:  # le mode texte reste utilisable sans Tkinter
     tk = None
 
-VERSION = "1.3.2"
+VERSION = "1.3.3"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
+DELAI_DEMANDE = 500  # millisecondes entre le clic et la demande de mot de passe
+ESSAIS_DEMANDE = 3
 BOX = "192.168.1.254"  # sert seulement à trouver l'interface utilisée (aucun paquet envoyé)
 
 
@@ -253,6 +255,25 @@ def theme_sombre(racine):
     return (0.299 * rouge + 0.587 * vert + 0.114 * bleu) < 128
 
 
+def fenetre_refusee(code, duree):
+    """Vrai si le bureau Linux a annulé la demande de mot de passe sans pouvoir l'afficher.
+
+    pkexec renvoie 126 dans ce cas, comme lors d'une annulation à la main : seule la
+    durée les distingue (personne n'annule en moins d'une seconde)."""
+    return platform.system() == "Linux" and code == 126 and duree < 1.0
+
+
+def raison_echec(code, erreurs, refusee):
+    """Phrase affichée quand la commande administrateur n'a pas abouti."""
+    if refusee:
+        return "Le bureau n'a pas pu afficher la demande de mot de passe.\nFermez les menus ouverts, puis réessayez."
+    if platform.system() == "Linux" and code != 126:
+        lignes = [ligne.strip() for ligne in erreurs.splitlines() if ligne.strip()]
+        detail = " ".join(lignes[:2])[:200] or "code {}".format(code)
+        return "La commande a échoué : " + detail
+    return "Action annulée ou refusée : rien n'a été modifié."
+
+
 class Fenetre:
     def __init__(self, racine):
         self.racine = racine
@@ -303,7 +324,9 @@ class Fenetre:
         self.etat_ssh.grid(row=2, column=0, columnspan=2, sticky="w", pady=(4, 0))
         self.action = None
 
-        self.message = tk.Label(cadre, text="", fg=self.coul("#2e7d32"), anchor="w")
+        self.occupe = False
+
+        self.message = tk.Label(cadre, text="", fg=self.coul("#2e7d32"), anchor="w", justify="left", wraplength=380)
         self.message.grid(row=5, column=1, columnspan=2, sticky="w", pady=(6, 0))
         boutons = tk.Frame(cadre)
         boutons.grid(row=6, column=1, columnspan=2, sticky="w", pady=(8, 0))
@@ -361,7 +384,7 @@ class Fenetre:
         pilotable, raison = ssh_pilotable()
         ouvert = ssh_ouvert()
         self.var_ouvert.set(ouvert)
-        en_cours = self.action is not None
+        en_cours = self.occupe
         etat_cases = "normal" if pilotable and not en_cours else "disabled"
         self.case_ouvert.config(state=etat_cases)
         self.case_auto.config(state=etat_cases if not ouvert else "disabled")
@@ -391,11 +414,22 @@ class Fenetre:
         self.secondes = secondes
         self.ouverture = ouvrir
         self.etat_ssh.config(text="Le système vous demande le mot de passe administrateur…", fg=self.coul("#333333"))
+        self.message.config(text="")
         self.case_ouvert.config(state="disabled")
+        self.occupe = True
+        self.essais = 0
+        # Court délai : juste après le clic, la souris peut être encore retenue et le
+        # bureau (GNOME sous X11) annule alors la demande de mot de passe.
+        self.racine.after(DELAI_DEMANDE, self.demander)
+
+    def demander(self):
+        self.essais += 1
+        self.debut = time.monotonic()
         try:
-            self.action = lancer_admin(commande_ssh(ouvrir, secondes))
+            self.action = lancer_admin(commande_ssh(self.ouverture, self.secondes))
         except OSError as erreur:
             self.action = None
+            self.occupe = False
             self.message.config(text="Impossible de lancer la commande : {}".format(erreur), fg=self.coul("#c00000"))
             self.actualiser_ssh()
             return
@@ -406,12 +440,18 @@ class Fenetre:
             self.racine.after(300, self.suivre_action)
             return
         code = self.action.returncode
+        erreurs = self.action.communicate()[1] or ""
         self.action = None
+        refusee = fenetre_refusee(code, time.monotonic() - self.debut)
+        if refusee and self.essais < ESSAIS_DEMANDE:
+            self.racine.after(DELAI_DEMANDE * 2, self.demander)
+            return
+        self.occupe = False
         if code == 0:
             ecrire_echeance(time.time() + self.secondes if self.ouverture and self.secondes else 0)
             self.message.config(text="Accès à distance {}.".format("ouvert" if self.ouverture else "fermé"), fg=self.coul("#2e7d32"))
         else:
-            self.message.config(text="Action annulée ou refusée : rien n'a été modifié.", fg=self.coul("#c00000"))
+            self.message.config(text=raison_echec(code, erreurs, refusee), fg=self.coul("#c00000"))
         self.racine.after(1500, self.actualiser_ssh)
 
     def copier(self):

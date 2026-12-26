@@ -3,6 +3,15 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.  
 Le format est inspiré de *Keep a Changelog* et le versionnement suit une logique sémantique pragmatique.
 
+## [1.3.3] – 2026-12-26
+
+### Corrigé
+
+- Linux : la demande de mot de passe pouvait être annulée par le bureau sans
+  s'afficher. Elle part maintenant une demi-seconde après le clic, avec trois
+  essais au maximum.
+- Linux : en cas d'échec, la raison réelle est affichée.
+
 ## [1.3.2] – 2026-12-18
 
 ### Ajouté
